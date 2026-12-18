@@ -200,3 +200,5 @@ The following proprietary operating system and application packages are **never*
 
 - **Microsoft Windows 11 24H2 ARM64** (`Build 26100`) — Property of Microsoft Corporation, governed by the Microsoft Software License Terms. Users supply their own official Microsoft retail ARM64 ESD/ISO (`work/downloads/Win11_24H2_ARM64_en-us.esd`).
 - **Google Antigravity (`2.31.0` Windows ARM64)** — Property of Google LLC, governed by its respective terms of service.
+
+The iOS app icon redraws the simple four-pane Windows logo geometry for identification. Windows and the Windows logo are trademarks of Microsoft Corporation. Their use does not imply that Microsoft sponsors, certifies, or endorses this project. The reproducible drawing is in `scripts/generate_app_icon.py`; no Microsoft executable or proprietary icon binary is redistributed.

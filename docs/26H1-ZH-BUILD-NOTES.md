@@ -366,3 +366,9 @@ zstd -d windows11.hvsparse.zst      # 得到 19,762,451,824 B 的 windows11.hvsp
 4. 回到 App 点「启动 Windows 11」。
 
 覆盖安装后 JIT 必然失效，每次更新 App 都要重新执行第 3 步。
+
+### App 图标
+
+`WindowsiOS.ipa` 现在使用 Windows 11 风格的四格蓝色图标。图标源文件位于 `ios/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`，由 `scripts/generate_app_icon.py` 生成：脚本采用 2 倍超采样后降至 1024 × 1024，输出不透明 PNG，避免 iOS 主屏幕图标出现透明边或黑边。Xcode 16 的 asset catalog 会根据这一张通用图标自动生成 iPhone 与 iPad 所需尺寸。
+
+Windows 名称与四格标识属于 Microsoft 的商标；本项目的图标是按简单几何形状重绘的兼容性标识，不表示 Microsoft 赞助、认证或认可本项目。
