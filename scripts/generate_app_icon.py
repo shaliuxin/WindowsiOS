@@ -34,10 +34,10 @@ def mark_color_at(x, y):
 
 def pane_mask(x, y):
     """Anti-aliased large rounded panes matching the familiar app-icon layout."""
-    outer = 560.0
-    gap = 24.0
+    outer = 420.0
+    gap = 18.0
     half = (outer - gap) / 2.0
-    radius = 26.0
+    radius = 20.0
     cx = cy = SIZE / 2.0
     value = 0.0
     for sx in (-1, 1):
