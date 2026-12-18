@@ -2,8 +2,8 @@
 """Generate the opaque 1024px Windows 11-style app icon.
 
 The four-pane mark follows the simple Windows logo geometry introduced in
-2021. The mark uses Windows blue on an opaque near-white tile so iOS never
-needs transparency. No external image libraries are required.
+2021. It uses the familiar large rounded panes and blue gradient on an opaque
+white tile so iOS never needs transparency. No external image libraries are required.
 """
 from pathlib import Path
 import math
@@ -20,33 +20,34 @@ def chunk(kind, data):
 
 
 def color_at(x, y):
-    """Return an opaque, near-white background for the blue Windows mark."""
-    # A very subtle cool tint remains clean in both light and dark mode.
-    glow = math.exp(-((x / SIZE - 0.3) ** 2 + (y / SIZE - 0.2) ** 2) * 3.0)
-    return (round(250 - 2 * glow), round(252 - 1 * glow), 255)
+    """Return an opaque white background for the blue Windows mark."""
+    return (255, 255, 255)
+
+
+def mark_color_at(x, y):
+    """Return the subtle top-left to bottom-right Windows blue gradient."""
+    t = max(0.0, min(1.0, 0.62 * x / SIZE + 0.38 * y / SIZE))
+    light = (30.0, 164.0, 232.0)
+    dark = (0.0, 120.0, 212.0)
+    return tuple(round(light[i] * (1.0 - t) + dark[i] * t) for i in range(3))
 
 
 def pane_mask(x, y):
-    """Anti-aliased four-pane Windows mark centered with generous margins."""
-    outer = 270.0
-    gap = 18.0
+    """Anti-aliased large rounded panes matching the familiar app-icon layout."""
+    outer = 800.0
+    gap = 30.0
     half = (outer - gap) / 2.0
+    radius = 34.0
     cx = cy = SIZE / 2.0
-    # Slight perspective-free inset keeps the icon crisp at small sizes.
     value = 0.0
     for sx in (-1, 1):
         for sy in (-1, 1):
             px = sx * (half + gap / 2.0)
             py = sy * (half + gap / 2.0)
-            left, right = cx + px - half, cx + px + half
-            top, bottom = cy + py - half, cy + py + half
-            dx = max(left - x, 0.0, x - right)
-            dy = max(top - y, 0.0, y - bottom)
-            if dx == 0.0 and dy == 0.0:
-                value = 1.0
-            elif dx <= 1.0 and dy <= 1.0:
-                coverage = max(0.0, 1.0 - math.hypot(dx, dy))
-                value = max(value, coverage)
+            qx = abs(x - (cx + px)) - (half - radius)
+            qy = abs(y - (cy + py)) - (half - radius)
+            distance = math.hypot(max(qx, 0.0), max(qy, 0.0)) + min(max(qx, qy), 0.0) - radius
+            value = max(value, max(0.0, min(1.0, 0.5 - distance)))
     return value
 
 
@@ -61,9 +62,9 @@ def main():
             x = (xs + 0.5) / SCALE
             bg = color_at(x, y)
             m = pane_mask(x, y)
-            # Soft drop shadow, then the Windows-blue pane.
-            shadow = pane_mask(x, y + 5.0) * (1.0 - m) * 0.12
-            mark = (0.0, 120.0, 212.0)
+            # Soft drop shadow, then the gradient-blue pane.
+            shadow = pane_mask(x, y + 5.0) * (1.0 - m) * 0.10
+            mark = mark_color_at(x, y)
             px = tuple(round(bg[i] * (1.0 - shadow) * (1.0 - m) + mark[i] * m) for i in range(3))
             row.extend(px)
         high.append(bytes(row))
